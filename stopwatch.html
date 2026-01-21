@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    background: url("https://images.unsplash.com/photo-1501139083538-0139583c060f")
+                no-repeat center center/cover;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* MAIN CARD */
+.stopwatch-card{
+    background: rgba(255,255,255,0.6);
+    border-radius:18px;
+    padding:40px 45px;
+    text-align:center;
+    width:420px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+
+/* TITLE */
+h1{
+    font-size:2.2rem;
+    margin-bottom:15px;
+    color:#222;
+}
+
+/* TIME DISPLAY */
+#display{
+    font-size:5rem;   /* LARGE */
+    font-weight:bold;
+    margin:25px 0;
+    color:#000;
+    letter-spacing:3px;
+}
+
+/* BUTTONS */
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+button{
+    padding:14px 26px;
+    margin:8px;
+    font-size:1.1rem;
+    border:none;
+    border-radius:10px;
+    color:#fff;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* BUTTON COLORS */
+#startBtn{ background:#2ecc71; }
+#pauseBtn{ background:#f39c12; }
+#resetBtn{ background:#e74c3c; }
+#lapBtn{ background:#3498db; }
+
+/* LAPS */
+#laps{
+    margin-top:20px;
+    max-height:180px;
+    overflow-y:auto;
+    text-align:left;
+}
+
+.lap{
+    background:#fff;
+    padding:8px 12px;
+    margin:6px 0;
+    border-radius:8px;
+    font-size:1rem;
+}
+</style>
+</head>
+
+<body>
+
+<div class="stopwatch-card">
+    <h1>⏱ Stopwatch</h1>
+
+    <div id="display">00:00:00</div>
+
+    <div class="buttons">
+        <button id="startBtn">Start</button>
+        <button id="pauseBtn">Pause</button>
+        <button id="resetBtn">Reset</button>
+        <button id="lapBtn">Lap</button>
+    </div>
+
+    <div id="laps"></div>
+</div>
+
+<script>
+let startTime = 0;
+let elapsedTime = 0;
+let timer = null;
+
+const display = document.getElementById("display");
+const laps = document.getElementById("laps");
+
+function formatTime(ms){
+    let totalSeconds = Math.floor(ms / 1000);
+    let h = Math.floor(totalSeconds / 3600);
+    let m = Math.floor((totalSeconds % 3600) / 60);
+    let s = totalSeconds % 60;
+
+    return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+document.getElementById("startBtn").onclick = ()=>{
+    if(timer) return;
+    startTime = Date.now() - elapsedTime;
+    timer = setInterval(()=>{
+        elapsedTime = Date.now() - startTime;
+        display.textContent = formatTime(elapsedTime);
+    },1000); // update every second
+};
+
+document.getElementById("pauseBtn").onclick = ()=>{
+    clearInterval(timer);
+    timer = null;
+};
+
+document.getElementById("resetBtn").onclick = ()=>{
+    clearInterval(timer);
+    timer = null;
+    elapsedTime = 0;
+    display.textContent = "00:00:00";
+    laps.innerHTML = "";
+};
+
+document.getElementById("lapBtn").onclick = ()=>{
+    if(!elapsedTime) return;
+    const lap = document.createElement("div");
+    lap.className = "lap";
+    lap.textContent = "Lap: " + formatTime(elapsedTime);
+    laps.appendChild(lap);
+};
+</script>
+
+</body>
+</html>
